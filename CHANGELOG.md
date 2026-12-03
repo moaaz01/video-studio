@@ -1,3 +1,31 @@
+## 2.7.0 — 2026-12-03
+
+One client MP3 in, a real-UI ad out (`references/PLAYBOOK-pulse.md`, first used for a
+client SaaS launch ad; the project itself stays private).
+
+- `scripts/vo_split.py` (`studio.py vo-split`): `transcribe` — local faster-whisper with
+  word times (the Fish ASR answers 402 on an empty account; audio decoded by scipy, not
+  PyAV); `split` — finds every script line in the take by its first and last words,
+  cuts on whole frames inside measured pauses, writes sample-exact per-beat wavs, beat
+  `bars`, script `data.words` timed by the take (order-keeping fuzzy alignment), and
+  `voice.take = "continuous"`. 10 unit tests (with the compiler rule).
+- `make_timeline.py`: a continuous take skips the per-line air check and the whole-bar
+  total (a slice cannot have air by construction; a slice longer than its beat still fails).
+- `scripts/stills.mjs`: any frames of any compositions from one bundle (`--beats 0.75`
+  gives one still per beat).
+- New scene kind `pulse` (`src/pulse/`, `src/scenes/Pulse.tsx`) and look `electric-pulse`:
+  reveal-only cuts (pixel / whip / slide / iris / zoom / flash / dark) that never
+  transform live Arabic, the spoken line as a word-lit caption above the cut
+  (bidi-isolated words, Latin phrases kept together), floating devices with a glass glint.
+  `Film.tsx` skips its global seam light between two pulse beats.
+- `intake.py`: `telegram` and `whatsapp` platforms, `client-take` voice provider (the
+  common case for Arabic-market ads). The checker still knows only the explainer and
+  kinetic forms; a launch/ui-film intake is recorded but not gated.
+- Fixes: `music: {}` (what the compiler writes when a film names no track) silenced the
+  bed — only an explicit empty `file` means no music now; the souk-drop 808 pattern
+  crashed on sections longer than five bars; the score gate printed a hard-coded
+  sample count.
+
 ## 2.5.0 — 2026-10-30
 
 Two new forms, a blocking intake, a director, and a four-aspect export. The studio

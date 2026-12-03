@@ -3,3 +3,4 @@
 numpy>=1.24
 scipy>=1.10      # make_score.py: filter design for the 120 BPM bed
 pillow>=9.5      # qa.py: contact sheets and 1:1 crops
+faster-whisper>=1.1  # optional: `studio.py vo-split transcribe` (local ASR when the Fish account is empty)

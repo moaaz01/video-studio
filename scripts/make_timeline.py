@@ -23,7 +23,7 @@ from kinds import NEW_KINDS, SPOKEN_KINDS, validate as validate_kind  # noqa: E4
 # Kinds are visual grammars, not templates: a film declares which grammar each beat
 # speaks and `src/film/Film.tsx` maps it to a scene. The first four are the launch
 # grammar; store/admin/security are the product-demo grammar of a live shop.
-KINDS = {"hook", "device", "stat", "cta", "open", "store", "admin", "security", "close", "design", "finale", "setup", "sources", "explainer", "kinetic"} | NEW_KINDS
+KINDS = {"hook", "device", "stat", "cta", "open", "store", "admin", "security", "close", "design", "finale", "setup", "sources", "explainer", "kinetic", "pulse"} | NEW_KINDS
 # footage films are cut to the recording, not to the bar grid
 FORMATS = {"launch", "explainer", "kinetic", "footage"}
 KINETIC_STYLES = {"slam", "stack", "split", "pair", "cut", "punch", "image", "logo"}
@@ -196,6 +196,9 @@ def main() -> None:
     vo_entries = load_vo_entries(ROOT / a.vo)
     vo = {key: float(value.get("dur") or value.get("seconds") or 0.0) for key, value in vo_entries.items()}
     palette = film.get("palette") or {}
+    # one continuous take split by vo_split.py: every beat is exactly its own slice of
+    # the voice, so the per-line air (and whole-bar totals) cannot apply by construction
+    continuous = (film.get("voice") or {}).get("take") == "continuous"
 
     problems: list[str] = []
     warnings: list[str] = []
@@ -243,7 +246,9 @@ def main() -> None:
         # voice must fit with air to spare
         lines = b.get("vo") or []
         vo_total = sum(vo.get(f"{bid}-{j + 1}", 0.0) for j in range(len(lines)))
-        if vo_total and vo_total + VO_TAIL > seconds:
+        if continuous and vo_total > seconds + 1.5 / fps:
+            problems.append(f"{bid}: VO slice {vo_total:.2f}s is longer than its beat {seconds:.2f}s (re-run vo_split)")
+        elif not continuous and vo_total and vo_total + VO_TAIL > seconds:
             problems.append(
                 f"{bid}: VO {vo_total:.2f}s + {VO_TAIL}s air > beat {seconds:.2f}s "
                 f"(add bars or shorten the line)"
@@ -380,7 +385,7 @@ def main() -> None:
             b["data"]["wordSource"] = source
 
     total = cursor
-    if total % bar_frames and fmt != "footage":
+    if total % bar_frames and fmt != "footage" and not continuous:
         warnings.append(f"total {total} frames is not a whole number of bars ({bar_frames})")
 
     # the whole cue sheet is compiled here, so craft check and tests can hear it

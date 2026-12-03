@@ -76,6 +76,8 @@ LOOKS = {
     "cobalt-atelier": {"contrast": 0.29, "gamma": 0.985, "lift": 0.005, "gain": 1.0, "sat": 1.07, "warm": -0.42},
     # The souk was graded warm in the delivered cut before this table existed; keep
     # an explicit entry so the filter no longer falls through to cinema-warm.
+    # pulse: navy night and electric blue; the real app screens stay paper-white
+    "electric-pulse": {"contrast": 0.2, "gamma": 1.0, "lift": 0.004, "gain": 1.0, "sat": 1.04, "warm": -0.35},
     "midnight-souk": {"contrast": 0.24, "gamma": 0.99, "lift": 0.006, "gain": 1.0, "sat": 1.02, "warm": 0.12},
 }
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import {ICONS} from '../generated/icons';
+import {icons as MATERIAL} from '@iconify-json/material-symbols';
 
 /**
  * Material Symbols icon, matching `Icons.Filled.X` / `Icons.Outlined.X` in the app.
@@ -12,7 +13,7 @@ export const Ico: React.FC<{
   style?: React.CSSProperties;
   opacity?: number;
 }> = ({name, size, color = 'currentColor', style, opacity}) => {
-  const body = ICONS[name as string];
+  const body = (ICONS as Record<string, string>)[name as string] ?? (MATERIAL.icons as Record<string, {body: string}>)[name as string]?.body;
   if (!body) return <span style={{display: 'inline-block', width: size, height: size}} />;
   return (
     <svg

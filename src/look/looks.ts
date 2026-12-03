@@ -18,7 +18,8 @@ export type LookName =
   | "ui-daylight"
   | "midnight-souk"
   | "atelier-emerald"
-  | "cobalt-atelier";
+  | "cobalt-atelier"
+  | "electric-pulse";
 
 export type Look = {
   name: LookName;
@@ -44,6 +45,17 @@ export type Look = {
 };
 
 export const LOOKS: Record<LookName, Look> = {
+  /** pulse: navy night, electric-blue bloom; the scene owns its motion (no camera, no shutter) */
+  "electric-pulse": {
+    name: "electric-pulse",
+    vignette: 0.28,
+    grain: 0.04,
+    bloom: 0.3,
+    bloomColor: "92,150,255",
+    letterbox: 0,
+    camera: 0,
+    motionBlur: 0,
+  },
   "cinema-warm": {
     name: "cinema-warm",
     vignette: 0.32,

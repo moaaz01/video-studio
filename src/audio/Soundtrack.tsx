@@ -39,6 +39,10 @@ const T = timeline as unknown as {
 };
 const VO = voManifest as unknown as VoLine[];
 const STYLE: Style = T.style ?? {};
+/** An empty `music.file` means "no bed" — do not fall back to a track or request `/public/`. */
+// `music: {}` (what the compiler writes when the film names none) is the default bed, not silence:
+// only an explicit empty `file` turns the bed off.
+const musicFile = T.music?.file === undefined ? 'audio/score/music.wav' : (T.music.file.trim() ? T.music.file : null);
 
 const FPS = T.fps;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -138,7 +142,7 @@ const accents: Accent[] = T.cues
 export const Soundtrack: React.FC = () => {
   return (
     <>
-      <Html5Audio src={staticFile(T.music?.file ?? 'audio/score/music.wav')} volume={musicVolume} />
+      {musicFile ? <Html5Audio src={staticFile(musicFile)} volume={musicVolume} /> : null}
 
       {voCues.map((cue) => (
         <Sequence key={`vo-${cue.wav}`} from={cue.from} durationInFrames={cue.dur} layout="none">

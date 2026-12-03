@@ -30,7 +30,9 @@ export type BeatKind =
   /** motion graphics as data: shapes, paths, type, charts, counters */
   | 'gfx'
   /** a real recording, trimmed by the EDL, captioned from the transcript */
-  | 'footage';
+  | 'footage'
+  /** navy night, the logo's pixels, one beat per line of a continuous take (src/pulse) */
+  | 'pulse';
 export type Tone = 'ink' | 'paper' | 'emerald';
 
 export type Stat = {from: number; to: number; suffix: string; label: string};

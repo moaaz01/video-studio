@@ -841,7 +841,7 @@ def _souk_arrange(timeline: dict, n: int) -> tuple[dict, list[dict], list[tuple]
                        1: [(0, 0), (6, 12), (10, 0), (14, 0)],
                        2: [(0, 0), (6, 0), (10, 0), (14, 12)],
                        3: [(0, 0), (6, 0), (10, 0)],
-                       4: [(0, 0), (8, 0), (12, 12)]}[k]
+                       4: [(0, 0), (8, 0), (12, 12)]}[4 if (k == bars - 1 and bars >= 5) else k % 4]  # any length: the turnaround stays on the last bar
                 times = [bar_at(k) + s * step for s, _ in pat]
                 for j, (s, semi) in enumerate(pat):
                     at = bar_at(k) + s * step
@@ -1396,7 +1396,7 @@ def _souk_main(args, timeline: dict) -> int:
             for k in failed:
                 print(f"FAIL {k}: got {gates[k][0]!r}, want {gates[k][1]!r}")
         else:
-            print("gates ok: 1,920,000 samples, 48 kHz, stereo, rms -19 +/-0.5, "
+            print(f"gates ok: {n:,} samples ({n / SR:.2f} s), 48 kHz, stereo, rms -19 +/-0.5, "
                   "peak <= -3, 0 clipped")
         print(f"wrote {args.out}")
         if args.report:

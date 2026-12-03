@@ -19,6 +19,7 @@ import {Tutorial} from '../scenes/Tutorial';
 import {Character} from '../scenes/Character';
 import {Gfx} from '../scenes/Gfx';
 import {Footage} from '../scenes/Footage';
+import {Pulse} from '../scenes/Pulse';
 import {STORE_SCENES} from '../store/scenes';
 import {Captions} from './Captions';
 import {Soundtrack} from '../audio/Soundtrack';
@@ -53,6 +54,7 @@ const LEGACY_SCENES: Record<string, React.FC<SceneProps>> = {
   character: Character,
   gfx: Gfx,
   footage: Footage,
+  pulse: Pulse,
 };
 
 export const SCENES: Record<string, React.FC<SceneProps>> = {...LEGACY_SCENES, ...STORE_SCENES};
@@ -291,7 +293,7 @@ const Body: React.FC<{vertical: boolean; lookName?: string; blur?: number; capti
             // Kinetic type must not sit under the camera/beat transforms: Chromium
             // mis-shapes large Arabic in a transformed subtree. The scene owns its
             // own cuts and background moves; the global shell is bypassed.
-            if (beat.kind === 'kinetic') {
+            if (beat.kind === 'kinetic' || beat.kind === 'pulse') {
               return (
                 <Sequence
                   key={beat.id}
@@ -328,7 +330,8 @@ const Body: React.FC<{vertical: boolean; lookName?: string; blur?: number; capti
 
           {/* the light that helps the eye across each cut */}
           {beats.map((beat, i) =>
-            i === beats.length - 1 ? null : (
+            // a pulse beat owns its cut (src/pulse/Cut.tsx): no second light on top of it
+            i === beats.length - 1 || (beat.kind === 'pulse' && beats[i + 1].kind === 'pulse') ? null : (
               <Sequence key={`seam-${beat.id}`} from={beat.start - 7} durationInFrames={14} name={`seam · ${beat.id}`} layout="none">
                 <CutFX name={cuts[i % cuts.length]} index={i} tone={beats[i + 1]?.tone ?? 'paper'} />
               </Sequence>

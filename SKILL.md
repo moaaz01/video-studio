@@ -177,6 +177,23 @@ not from a blank `film.json`.
 - **Gate that matters:** every data scene is rendered as a 1:1 still *before* the
   first video frame; overlap defects are invisible on a contact sheet.
 
+### The Pulse recipe (one client take, real UI, 9:16 + 1:1)
+
+The answer to "here is my voice as one MP3 — make the ad from the real product".
+Start from [`references/PLAYBOOK-pulse.md`](references/PLAYBOOK-pulse.md); the capture
+scripts live in the (private) client project folder.
+
+- **Clock from the take:** `vo-split` cuts one continuous MP3 into per-beat wavs on its
+  own pauses (sample-exact) and times every script word; `voice.take: "continuous"`.
+- **Screens from today's source:** webapp mock flows, the backend's SSR page dump and
+  the landing renderer, all as one demo store. No supplier names, no alarm screens.
+- **Grammar:** `kind: "pulse"` (`src/pulse/`): one night ground, eight reveal cuts that
+  never transform the beat, the spoken line on screen word by word (bidi-isolated,
+  Latin phrases merged), devices that float.
+- **Sound:** foley on the words; the launch track's sections laid on the voice so the
+  second drop lands on the price word.
+- **Delivery:** 9:16 + 1:1 unless asked; a share copy for WhatsApp.
+
 ## The command surface
 
 ```bash
@@ -211,6 +228,9 @@ python scripts/studio.py craft styles list | apply <id> --film film/film.json   
 python scripts/studio.py craft breakdown <reference.mp4>   # shot list + stills of a reference video
 python scripts/studio.py foley suggest | sheet   # interaction level for this film; every sound, frame by frame
 python scripts/studio.py vo-import --film film/film.json   # your own recorded voice (bNN-j.wav) -> measured vo.json
+python scripts/studio.py vo-split transcribe take.wav --out film/take-asr.json   # local word-timed ASR (Fish 402 fallback)
+python scripts/studio.py vo-split split --film film/film.json --take take.wav --asr film/take-asr.json --write   # one MP3 take -> per-beat wavs on its pauses
+node scripts/stills.mjs --comp Studio9x16,Square1x1 --beats 0.75 --scale 0.5   # every beat as a still, one bundle
 python scripts/studio.py eval            # golden briefs must compile and score >= 90
 python scripts/studio.py lut             # palette -> grade curves (and .cube for later)
 python scripts/studio.py safe <still> --preset reels --strict   # platform UI bands
