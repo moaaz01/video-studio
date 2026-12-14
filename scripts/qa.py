@@ -169,6 +169,61 @@ def sheet(images: list[pathlib.Path], name: str, cols: int = 4, width: int = 480
     return dest
 
 
+def seam_sheets(files: list[pathlib.Path], timeline_path: pathlib.Path, dest_dir: pathlib.Path) -> list[pathlib.Path]:
+    """One strip per beat cut: frames at -0.2/-0.1/0/+0.1/+0.2 s around each seam."""
+    if not FFMPEG or not timeline_path.exists():
+        return []
+    try:
+        from PIL import Image
+    except ImportError:
+        return []
+    tl = json.loads(timeline_path.read_text(encoding="utf-8"))
+    fps = float(tl.get("fps") or 30)
+    cuts = [int(b.get("start", 0)) for b in tl.get("beats", [])[1:] if int(b.get("start", 0)) > 0]
+    if not cuts:
+        return []
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    made: list[pathlib.Path] = []
+    offsets = (-6, -3, 0, 3, 6)
+    cell_w = 240
+    for path in files:
+        info = probe(path)
+        dur = float(info.get("duration") or 0)
+        tiles: list[pathlib.Path] = []
+        rows: list[list[pathlib.Path]] = []
+        for cut in cuts:
+            row = []
+            for off in offsets:
+                t = (cut + off) / fps
+                if t < 0 or t >= dur:
+                    continue
+                tile = dest_dir / f"_{path.stem}_{cut}_{off}.png"
+                subprocess.run(
+                    [FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{t:.3f}",
+                     "-i", str(path), "-frames:v", "1", "-vf", f"scale={cell_w}:-2", str(tile)],
+                    capture_output=True,
+                )
+                if tile.exists():
+                    row.append(tile)
+            if row:
+                rows.append(row)
+        if not rows:
+            continue
+        imgs = [[Image.open(t).convert("RGB") for t in row] for row in rows]
+        ch = max(im.height for row in imgs for im in row)
+        canvas = Image.new("RGB", (cell_w * len(offsets), ch * len(imgs)), (12, 12, 12))
+        for r, row in enumerate(imgs):
+            for c, im in enumerate(row):
+                canvas.paste(im.resize((cell_w, im.height), Image.LANCZOS), (c * cell_w, r * ch))
+        out = QA / f"seams_{path.stem}.png"
+        canvas.save(out)
+        made.append(out)
+        for row in rows:
+            for t in row:
+                t.unlink(missing_ok=True)
+    return made
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="QA the delivered masters")
     p.add_argument("--files", nargs="*", default=None)
@@ -178,6 +233,9 @@ def main() -> None:
     p.add_argument("--every", type=int, default=4, help="contact-sheet columns")
     p.add_argument("--arabic-only", action="store_true", help="just scan the sources")
     p.add_argument("--require-audio", action="store_true", help="fail on a silent master")
+    p.add_argument("--phone", action="store_true", help="also write the 360 px phone review sheet")
+    p.add_argument("--seams", action="store_true", help="also write a strip around every beat cut")
+    p.add_argument("--timeline", default=str(ROOT / "src" / "generated" / "timeline.json"))
     a = p.parse_args()
 
     if a.arabic_only:
@@ -239,6 +297,31 @@ def main() -> None:
                 dest = sheet(sel, f"sheet_{tag}", cols=a.every)
                 if dest:
                     print(f"sheet -> {dest.relative_to(ROOT)}")
+
+    if a.phone:
+        vert_files = [f for f in files if (probe(f)["height"] or 0) > (probe(f)["width"] or 0)]
+        if vert_files:
+            phone_src = max(vert_files, key=lambda f: probe(f)["height"] or 0)
+            phone_dir = frames_dir / "phone"
+            if phone_dir.exists():
+                for old in phone_dir.glob("*.png"):
+                    old.unlink()
+            phone_dir.mkdir(parents=True, exist_ok=True)
+            stills([phone_src], max(8, a.stills), phone_dir)
+            phone = sorted(phone_dir.glob("vert_*.png"))
+            dest = sheet(phone, "sheet_phone", cols=a.every, width=360) if phone else None
+            if dest:
+                print(f"phone sheet -> {dest.relative_to(ROOT)}")
+        else:
+            warnings.append("--phone: no vertical master; skipped")
+
+    if a.seams:
+        made = seam_sheets(files, pathlib.Path(a.timeline), frames_dir)
+        if made:
+            for dest in made:
+                print(f"seams -> {dest.relative_to(ROOT)}")
+        else:
+            warnings.append("--seams: no timeline or no cuts; skipped")
 
     if not a.no_arabic:
         hits = arabic_scan()

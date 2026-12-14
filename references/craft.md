@@ -27,6 +27,27 @@ python scripts/studio.py craft check --strict --review film/REVIEW.md
 | stagger | 0.12–0.5 s; next element starts when the last is 30–50% in | sequential is robotic, simultaneous is cheap |
 | accents | one glow per frame | two accents cancel |
 
+## Banned by default (HyperFrames `spec.md`, adapted)
+
+These are not rules of the engine; they are the defaults a generated film falls into when
+nothing is decided. They are banned unless the brand, the source material or a reference
+the client gave us owns them, and then only as it uses them:
+
+- a black or dark navy void as the ground, with small elements floating in its middle;
+- glow, bloom, neon, lens flares, glowing orbs and rings; floating particles as decoration;
+- purple or blue gradients, mesh gradients, glass cards;
+- a cream paper ground with serif display, italic accent words, numbered "01 / 02"
+  labels, small monospace caps labels, pill chips and buttons — all at once;
+- everything centred; everything fading in at once; every element fading and sliding up;
+- text that moves while it is read; titles that keep drifting after they land;
+- corner labels, frame borders, corner brackets, HUD readouts as decoration;
+- three cards in a row, KPI grids, a title over a dimmed screenshot;
+- the logo docked in a corner.
+
+Write the film's own `BANNED:` line in `film/SPEC.md` (see `references/SPEC.template.md`)
+and pass `studio.py craft spec film/SPEC.md`. After the first render, name any default
+that slipped in and add it to that line before the next cut.
+
 ## The review loop (after the render)
 
 1. **Measure:** `craft check`, `qa --stills 8`, and `motion <mp4>` where a full ffmpeg is installed

@@ -221,6 +221,8 @@ python scripts/studio.py score           # compose the bed from the timeline, th
 python scripts/studio.py still 502       # one frame, 1:1 crop, for eyeballing
 python scripts/studio.py looks           # the same beat in every look, for the client
 python scripts/studio.py storyboard      # sheet.png: real panels + VO, to annotate
+python scripts/studio.py craft spec film/SPEC.md   # numeric brief, shots, BANNED defaults
+python scripts/studio.py qa --stills 8 --phone --seams   # contact + 360 px phone + cut-seam sheets
 python scripts/studio.py advise          # measured review before spending render time
 python scripts/studio.py craft check --strict --review film/REVIEW.md   # P0/P1/P2 tells of a generated film
 python scripts/studio.py craft storylines film/STORYLINES.md   # three storylines, one picked

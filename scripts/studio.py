@@ -218,6 +218,10 @@ def qa(args: argparse.Namespace) -> int:
     cmd = [PY, str(ROOT / "scripts" / "qa.py")]
     if args.stills:
         cmd += ["--stills", str(args.stills)]
+    if getattr(args, "phone", False):
+        cmd.append("--phone")
+    if getattr(args, "seams", False):
+        cmd.append("--seams")
     return run(cmd)
 
 
@@ -351,6 +355,8 @@ def main() -> None:
 
     q = sub.add_parser("qa")
     q.add_argument("--stills", type=int, default=0)
+    q.add_argument("--phone", action="store_true", help="also write the 360 px phone review sheet")
+    q.add_argument("--seams", action="store_true", help="also write a strip around every beat cut")
 
     args = p.parse_args()
     handlers = {

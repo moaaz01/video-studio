@@ -42,7 +42,7 @@ python scripts/studio.py format kinetic --film film/film.json --strict
 python scripts/studio.py motion out/film_9x16.mp4 --profile kinetic --strict
 python scripts/studio.py export --targets 9x16,16x9,1x1,4x5 --strict
 python scripts/studio.py render        # 1080p masters, all four aspects by default
-python scripts/studio.py qa --stills 8 # gates + contact sheets, non-zero on failure
+python scripts/studio.py qa --stills 8 --phone --seams # gates + contact/phone/seam sheets, non-zero on failure
 python scripts/studio.py safe <still>  # platform safe-area check (reels/shorts/story/feed)
 python scripts/studio.py captions      # cue JSON + wide/vertical SRT, self-checked
 python scripts/studio.py shotlist <brief> --out film/plan.json   # brief -> plan + shots
@@ -52,6 +52,7 @@ python scripts/studio.py craft check --strict --review film/REVIEW.md  # tells o
 python scripts/studio.py craft storylines film/STORYLINES.md  # three storylines, one picked
 python scripts/studio.py craft styles list   # 12 style cards; `apply <id> --film ...` wires one in
 python scripts/studio.py craft breakdown <ref.mp4>   # learn from a reference: shots, lengths, stills
+python scripts/studio.py craft spec references/SPEC.template.md   # numeric director brief gate
 python scripts/studio.py foley suggest        # interaction level (none/subtle/standard/rich/punchy) + why
 python scripts/studio.py foley sheet          # every compiled sound, frame by frame
 python scripts/studio.py vo-import --film film/film.json   # external voice wavs -> measured vo.json
@@ -111,7 +112,10 @@ factory), steps 3–5 are `footage silence → transcribe → beats` or `footage
    screens yet, build the concept in `tools/mockups/` and capture 2× stills with
    `studio.py mockups capture` (`references/mockups.md`); never present a mockup as
    the real app. Scenes read copy from the timeline; keep components dumb.
-6. **Look and cut** *(before the first render)*: start from a style card
+6. **Look and cut** *(before the first render)*: write `film/SPEC.md` from
+   `references/SPEC.template.md` (numbers, shots, BANNED defaults) and pass
+   `studio.py craft spec film/SPEC.md`; a client `frame.md` follows
+   `references/frame.template.md`. Start from a style card
    (`studio.py craft styles apply <id> --film film/<slug>.json`), then `studio.py looks` -> confirm one preset
    -> write `film/style.json` (`look`, `motion`, `background`, `transitions`, `sfx`).
    Then `studio.py storyboard` and `studio.py advise`: the sheet is what the client

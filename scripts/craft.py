@@ -5,6 +5,7 @@
     python scripts/craft.py storylines film/STORYLINES.md          # three storylines, one picked
     python scripts/craft.py styles list | show <id> | apply <id> [--film film/film.json]
     python scripts/craft.py breakdown <video.mp4> [--out out/breakdown/<name>]
+    python scripts/craft.py spec [film/SPEC.md]
 
 `check` reads the compiled timeline (not the render) and ranks findings:
 P0 breaks the read (unreadable, two accents, Indic digits), P1 weakens the film
@@ -198,6 +199,65 @@ def cmd_check(a: argparse.Namespace) -> int:
     return 1 if a.strict and any(f["level"] == "P0" for f in findings) else 0
 
 
+# -------------------------------------------------------------------- spec
+
+SPEC_FIELDS = ("GOAL", "OUTPUT", "TIME", "LOOK", "OBJECTS", "MOTION", "SHOTS", "BANNED", "QA")
+
+
+def _spec_blocks(text: str) -> dict[str, str]:
+    """FIELD: value blocks — a value runs until the next ALL-CAPS field line."""
+    out: dict[str, str] = {}
+    current = None
+    for line in text.splitlines():
+        m = re.match(r"^\s*([A-Z][A-Z-]*)\s*:\s*(.*)$", line)
+        if m and m.group(1) in SPEC_FIELDS:
+            current = m.group(1)
+            out[current] = m.group(2).strip()
+        elif current:
+            out[current] += "\n" + line.strip()
+    return {k: v.strip() for k, v in out.items()}
+
+
+def spec_problems(text: str) -> list[str]:
+    """A SPEC.md is a director's brief with numbers, not adjectives.
+    Mirrors the shape of HyperFrames' SPEC.md (Apache-2.0) without requiring HyperFrames."""
+    errs = []
+    b = _spec_blocks(text)
+    for f in SPEC_FIELDS:
+        if not b.get(f, "").strip():
+            errs.append(f"missing or empty '{f}:'")
+    out = b.get("OUTPUT", "")
+    if out and not (re.search(r"\d+\s*[x×]\s*\d+", out) and re.search(r"\d+(?:\.\d+)?\s*fps", out, re.I)):
+        errs.append("OUTPUT needs WxH and fps (e.g. 1080x1920, 30 fps)")
+    tm = b.get("TIME", "")
+    if tm and not (re.search(r"\d+(?:\.\d+)?\s*(s|sec|seconds|ثانية|ثواني|ثوانٍ)", tm, re.I) or re.search(r"\d+\s*(frames?|إطار)", tm, re.I)):
+        errs.append("TIME needs a number with seconds or frames")
+    look = b.get("LOOK", "")
+    if look and not (re.search(r"#[0-9a-fA-F]{6}\b", look) and re.search(r"\d+\s*(px|%|pt)", look)):
+        errs.append("LOOK needs at least one hex colour and one numeric size (px/%/pt)")
+    shots = b.get("SHOTS", "")
+    shot_lines = [ln for ln in shots.splitlines() if re.search(r"\d+\s*[-–—]\s*\d+", ln)]
+    if shots and len(shot_lines) < 2:
+        errs.append("SHOTS needs at least two frame-range lines (e.g. '0-45: ...')")
+    banned = b.get("BANNED", "")
+    items = [x.strip(" -•\t") for x in re.split(r"[;\n]", banned) if x.strip(" -•\t")]
+    if banned and len(items) < 2:
+        errs.append("BANNED needs at least two defaults this film refuses (separate with ; or new lines)")
+    return errs
+
+
+def cmd_spec(a: argparse.Namespace) -> int:
+    p = pathlib.Path(a.file)
+    if not p.exists():
+        print(f"missing {p}; copy references/SPEC.template.md")
+        return 1
+    errs = spec_problems(p.read_text(encoding="utf-8"))
+    for e in errs:
+        print(f"  FAIL  {e}")
+    print("spec: ok" if not errs else f"spec: {len(errs)} problem(s)")
+    return 1 if errs else 0
+
+
 # ---------------------------------------------------------------- storylines
 
 def storylines(text: str) -> list[str]:
@@ -372,8 +432,10 @@ def main() -> None:
     b = sub.add_parser("breakdown")
     b.add_argument("video")
     b.add_argument("--out", default="")
+    sp = sub.add_parser("spec")
+    sp.add_argument("file", nargs="?", default=str(ROOT / "film" / "SPEC.md"))
     a = ap.parse_args()
-    handlers = {"check": cmd_check, "storylines": cmd_storylines, "styles": cmd_styles, "breakdown": cmd_breakdown}
+    handlers = {"check": cmd_check, "storylines": cmd_storylines, "styles": cmd_styles, "breakdown": cmd_breakdown, "spec": cmd_spec}
     sys.exit(handlers[a.cmd](a))
 
 

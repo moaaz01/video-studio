@@ -84,7 +84,10 @@ forms, the transition feedback map) follow the structure of the HyperFrames orig
 
 - **HyperFrames** (HeyGen, Apache-2.0): review loop (P0/P1/P2, phone sheet, REVIEW.md),
   measurable craft checks (unread lines, dead stretches, small text), titles that land
-  and hold, transitions with a cause, three storylines of devices and forms.
+  and hold, transitions with a cause, three storylines of devices and forms, the
+  `SPEC.md` / `frame.md` numeric brief shape, and the 360 px phone + cut-seam review
+  sheets (`scripts/craft.py spec`, `scripts/qa.py --phone --seams`). Restated for this
+  engine; no HyperFrames runtime dependency.
 - **impeccable** (Paul Bakaus, Apache-2.0): deterministic slop rules as a gate.
 - **unslop** (Damir Sokolovsky, CC BY 4.0, https://github.com/heydamir/unslop): audit
   first, then a direction; the anti-template checks in `references/craft.md`.

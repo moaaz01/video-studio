@@ -109,5 +109,16 @@ class StyleCardTests(unittest.TestCase):
         self.assertIn("'burst'", (ROOT / "src/scenes/Gfx.tsx").read_text(encoding="utf-8"))
 
 
+class SpecGateTests(unittest.TestCase):
+    def test_template_passes(self):
+        tmpl = (ROOT / "references/SPEC.template.md").read_text(encoding="utf-8")
+        self.assertEqual(craft.spec_problems(tmpl), [])
+
+    def test_adjectives_without_numbers_fail(self):
+        bad = "GOAL: nice\nOUTPUT: vertical\nTIME: short\nLOOK: premium\nOBJECTS: things\nMOTION: smooth\nSHOTS: nice\nBANNED: bad\nQA: look"
+        errs = craft.spec_problems(bad)
+        for expected in ("OUTPUT needs", "TIME needs", "LOOK needs", "SHOTS needs", "BANNED needs"):
+            self.assertTrue(any(expected in e for e in errs), (expected, errs))
+
 if __name__ == "__main__":
     unittest.main()
